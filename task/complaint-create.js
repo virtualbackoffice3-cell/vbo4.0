@@ -482,7 +482,7 @@
 
   async function assignCreatedComplaint(user, complaintId, selected) {
     const payload = {
-      task: "Pending",
+      task: "Pick",
       actiontime: nowLucknow(),
       unpickremark: "",
       usermail: currentActor(),
