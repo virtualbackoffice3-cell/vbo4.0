@@ -29,7 +29,8 @@ const state = {
   teamFilter: new Set(),
   slaFilter: new Set(),
   performanceReasonFilter: new Set(),
-  searchText: ""
+  searchText: "",
+  tasksLoadVersion: 0
 };
 
 const els = {
@@ -1558,6 +1559,7 @@ async function deleteTeamMember(memberId) {
 }
 
 async function loadTasks() {
+  const loadVersion = ++state.tasksLoadVersion;
   els.panelTitle.textContent = state.view === "forceclosed" ? "Force Closed Complaints" : "Open Complaints";
   els.statusText.textContent = "Loading...";
   try {
@@ -1570,6 +1572,9 @@ async function loadTasks() {
         const data = await response.json();
         return (data.tables?.complaints?.rows || []).map((row) => ({ ...row, client }));
       }));
+      if (loadVersion !== state.tasksLoadVersion) {
+        return;
+      }
       state.rows = results.flat().sort(compareRows);
     } else {
       const response = await fetch(`${API_BASE}/${state.client}/tasks`, { cache: "no-store" });
@@ -1577,6 +1582,9 @@ async function loadTasks() {
         throw new Error(`HTTP ${response.status}`);
       }
       const data = await response.json();
+      if (loadVersion !== state.tasksLoadVersion) {
+        return;
+      }
       state.rows = (data.tables?.complaints?.rows || []).map((row) => ({ ...row, client: state.client })).sort(compareRows);
     }
     setupReasonFilter();
@@ -1584,6 +1592,9 @@ async function loadTasks() {
     setupSlaFilter();
     render();
   } catch (error) {
+    if (loadVersion !== state.tasksLoadVersion) {
+      return;
+    }
     els.statusText.textContent = "Load failed";
     toast(`Load failed: ${error.message}`);
   }

@@ -580,13 +580,13 @@
     openComplaintCache.delete(`${user.window}|${user.userId}`);
     taskRowsCache.delete(user.window);
     users = users.filter((item) => !(item.window === user.window && item.userId === user.userId));
-    window.dispatchEvent(new CustomEvent("task:complaint-created", {
-      detail: { window: user.window, userId: user.userId }
-    }));
 
     if (!selected.length) {
       complaintCreationBusy = false;
       closeButton.disabled = false;
+      window.dispatchEvent(new CustomEvent("task:complaint-created", {
+        detail: { window: user.window, userId: user.userId }
+      }));
       notify("Complaint created unallocated", true);
       closeModal();
       return;
@@ -596,6 +596,9 @@
     if (!complaintId) {
       complaintCreationBusy = false;
       closeButton.disabled = false;
+      window.dispatchEvent(new CustomEvent("task:complaint-created", {
+        detail: { window: user.window, userId: user.userId }
+      }));
       notify("Complaint created, but team assignment could not start.");
       showCreatedUnallocatedOutcome(card, user, "Complaint ID was not returned. Assign it later from Open Complaints.");
       return;
@@ -607,11 +610,17 @@
       complaintCreationBusy = false;
       closeButton.disabled = false;
       button.innerHTML = '<i class="fa-solid fa-check" aria-hidden="true"></i> Created & assigned';
+      window.dispatchEvent(new CustomEvent("task:complaint-created", {
+        detail: { window: user.window, userId: user.userId }
+      }));
       notify("Complaint created and team assigned", true);
       window.setTimeout(closeModal, 700);
     } catch (error) {
       complaintCreationBusy = false;
       closeButton.disabled = false;
+      window.dispatchEvent(new CustomEvent("task:complaint-created", {
+        detail: { window: user.window, userId: user.userId }
+      }));
       notify(`Complaint created, but assignment failed: ${error.message}`);
       showCreatedUnallocatedOutcome(card, user, `Team assignment failed: ${error.message}. Assign it later from Open Complaints.`);
     }
