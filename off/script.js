@@ -698,7 +698,7 @@ async function executeMarkComplaint(r, cardElement, remarkInput, modeSelect, tea
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            task: "Pending",
+            task: "Pick",
             actiontime: nowLucknowForAssign(),
             takenby: assignTo.join(",")
           })
